@@ -12,12 +12,14 @@ import {
   FileSpreadsheet,
   ShieldCheck,
   ChevronLeft,
-  ChevronRight
+  ChevronRight,
+  UserCheck
 } from 'lucide-react';
 
 export type AdminModule = 
   | 'dashboard'
   | 'jemaat'
+  | 'pelayan'
   | 'keuangan'
   | 'inventaris'
   | 'presensi'
@@ -42,6 +44,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   const menuItems: { id: AdminModule; label: string; icon: React.ElementType }[] = [
     { id: 'dashboard', label: 'Executive Dashboard', icon: LayoutDashboard },
     { id: 'jemaat', label: 'Data Jemaat', icon: Users },
+    { id: 'pelayan', label: 'Data Pelayan', icon: UserCheck },
     { id: 'keuangan', label: 'Keuangan & Kas', icon: Wallet },
     { id: 'inventaris', label: 'Inventaris & Aset', icon: Package },
     { id: 'presensi', label: 'Presensi QR Code', icon: QrCode },

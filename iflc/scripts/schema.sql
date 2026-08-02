@@ -178,3 +178,33 @@ CREATE TABLE IF NOT EXISTS broadcast_notification (
   penerimaCount INT NOT NULL,
   status ENUM('SENT', 'SCHEDULED') DEFAULT 'SENT'
 );
+
+CREATE TABLE IF NOT EXISTS pelayan (
+  id VARCHAR(64) PRIMARY KEY,
+  nij VARCHAR(64) UNIQUE NOT NULL,
+  nik VARCHAR(64) NOT NULL,
+  namaLengkap VARCHAR(255) NOT NULL,
+  namaPanggilan VARCHAR(100) NOT NULL,
+  gender ENUM('Pria', 'Wanita') NOT NULL,
+  tempatLahir VARCHAR(100) NOT NULL,
+  tanggalLahir DATE NOT NULL,
+  alamat TEXT NOT NULL,
+  noWhatsApp VARCHAR(50) NOT NULL,
+  email VARCHAR(150) NOT NULL,
+  kontakDarurat VARCHAR(255) NOT NULL,
+  statusKeanggotaan ENUM('Aktif', 'Pasif', 'Pindah', 'Meninggal') NOT NULL,
+  statusPernikahan ENUM('Lajang', 'Menikah', 'Janda/Duda') NOT NULL,
+  posisiKeluarga ENUM('Kepala Keluarga', 'Istri', 'Anak', 'Anggota') NOT NULL,
+  isBaptisAir TINYINT(1) DEFAULT 0,
+  tanggalBaptis DATE NULL,
+  tempatBaptis VARCHAR(150) NULL,
+  namaPendetaBaptis VARCHAR(150) NULL,
+  fotoUrl TEXT NULL,
+  isDeleted TINYINT(1) DEFAULT 0,
+  createdAt DATETIME DEFAULT CURRENT_TIMESTAMP,
+  cabang_id VARCHAR(50) NOT NULL DEFAULT 'cabang_0',
+  tim_pelayanan ENUM('Musik', 'Multimedia', 'Diakonia', 'Usher', 'Hospitality', 'Perlengkapan', 'Lighting') NOT NULL,
+  role_pelayanan ENUM('HEAD_PIC', 'PIC', 'MEMBER') NOT NULL,
+  FOREIGN KEY (cabang_id) REFERENCES cabang(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+

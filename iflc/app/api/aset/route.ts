@@ -63,6 +63,35 @@ export async function POST(req: Request) {
         item.noWhatsAppPeminjam, item.tanggalPinjam, item.rencanaKembali,
         item.tanggalKembaliActual || null, item.status, item.catatanKondisiKembali || null, targetCabangId
       ]);
+    } else if (action === 'SAVE_PERBAIKAN') {
+      const sql = `
+        INSERT INTO log_perbaikan_aset (
+          id, asetId, kodeAset, namaBarang, tanggalPerbaikan, deskripsiMasalah,
+          biaya, vendorPerbaikan, status, linkedKasTransaksiId, cabang_id
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        ON DUPLICATE KEY UPDATE
+          status=VALUES(status), biaya=VALUES(biaya), vendorPerbaikan=VALUES(vendorPerbaikan),
+          deskripsiMasalah=VALUES(deskripsiMasalah), cabang_id=VALUES(cabang_id)
+      `;
+      await query(sql, [
+        item.id, item.asetId, item.kodeAset, item.namaBarang, item.tanggalPerbaikan,
+        item.deskripsiMasalah, item.biaya, item.vendorPerbaikan, item.status,
+        item.linkedKasTransaksiId || null, targetCabangId
+      ]);
+    } else if (action === 'SAVE_PR') {
+      const sql = `
+        INSERT INTO purchase_request_aset (
+          id, namaBarang, kategori, jumlah, estimasiHarga, alasanPengajuan,
+          pemohon, tanggalPengajuan, statusApproval, disetujuiOleh, cabang_id
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        ON DUPLICATE KEY UPDATE
+          statusApproval=VALUES(statusApproval), disetujuiOleh=VALUES(disetujuiOleh), cabang_id=VALUES(cabang_id)
+      `;
+      await query(sql, [
+        item.id, item.namaBarang, item.kategori, item.jumlah, item.estimasiHarga,
+        item.alasanPengajuan, item.pemohon, item.tanggalPengajuan, item.statusApproval,
+        item.disetujuiOleh || null, targetCabangId
+      ]);
     }
 
     return NextResponse.json({ success: true, message: 'Aset data saved to MySQL' });

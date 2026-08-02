@@ -13,7 +13,8 @@ import {
   WartaDigital,
   BroadcastNotification,
   AgeCategory,
-  Cabang
+  Cabang,
+  Pelayan
 } from './types';
 
 // Storage keys
@@ -32,6 +33,7 @@ const STORAGE_KEYS = {
   WARTA: 'iflc_warta_v1',
   NOTIFS: 'iflc_notifs_v1',
   CABANG: 'iflc_cabang_v1',
+  PELAYAN: 'iflc_pelayan_v1',
 };
 
 const INITIAL_CABANG: Cabang[] = [
@@ -209,6 +211,81 @@ const INITIAL_JEMAAT: Jemaat[] = [
     fotoUrl: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&q=80&w=400',
     isDeleted: false,
     createdAt: '2024-01-20T11:00:00Z',
+  }
+];
+
+const INITIAL_PELAYAN: Pelayan[] = [
+  {
+    id: 'pl-1',
+    nij: 'PL-2026-0001',
+    nik: '3171011508850001',
+    namaLengkap: 'Pdm. Thomas Candra Susento',
+    namaPanggilan: 'Thomas',
+    gender: 'Pria',
+    tempatLahir: 'Jakarta',
+    tanggalLahir: '1978-08-05',
+    alamat: 'Jl. Boulevard Raya No. 45',
+    noWhatsApp: '081298765432',
+    email: 'thomas.candra@iflc.org',
+    kontakDarurat: '081298765433 (Istri)',
+    statusKeanggotaan: 'Aktif',
+    statusPernikahan: 'Menikah',
+    posisiKeluarga: 'Kepala Keluarga',
+    isBaptisAir: true,
+    fotoUrl: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=400',
+    isDeleted: false,
+    createdAt: '2026-01-01T00:00:00.000Z',
+    cabangId: 'cabang_0',
+    timPelayanan: 'Musik',
+    rolePelayanan: 'HEAD_PIC'
+  },
+  {
+    id: 'pl-2',
+    nij: 'PL-2026-0002',
+    nik: '3171015508880002',
+    namaLengkap: 'Maria Hendra, S.E.',
+    namaPanggilan: 'Maria',
+    gender: 'Wanita',
+    tempatLahir: 'Bandung',
+    tanggalLahir: '1982-08-03',
+    alamat: 'Jl. Boulevard Raya No. 45',
+    noWhatsApp: '081298765433',
+    email: 'maria.hendra@iflc.org',
+    kontakDarurat: '081298765432 (Suami)',
+    statusKeanggotaan: 'Aktif',
+    statusPernikahan: 'Menikah',
+    posisiKeluarga: 'Istri',
+    isBaptisAir: true,
+    fotoUrl: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&q=80&w=400',
+    isDeleted: false,
+    createdAt: '2026-01-01T00:00:00.000Z',
+    cabangId: 'cabang_0',
+    timPelayanan: 'Musik',
+    rolePelayanan: 'PIC'
+  },
+  {
+    id: 'pl-3',
+    nij: 'PL-2026-0003',
+    nik: '3171021203010005',
+    namaLengkap: 'Daniel Jonathan Setiawan',
+    namaPanggilan: 'Daniel',
+    gender: 'Pria',
+    tempatLahir: 'Surabaya',
+    tanggalLahir: '2001-03-12',
+    alamat: 'Apartemen Kelapa Gading',
+    noWhatsApp: '081311223344',
+    email: 'daniel.j@gmail.com',
+    kontakDarurat: '081399887766 (Ayah)',
+    statusKeanggotaan: 'Aktif',
+    statusPernikahan: 'Lajang',
+    posisiKeluarga: 'Anak',
+    isBaptisAir: true,
+    fotoUrl: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&q=80&w=400',
+    isDeleted: false,
+    createdAt: '2026-01-01T00:00:00.000Z',
+    cabangId: 'cabang_0',
+    timPelayanan: 'Multimedia',
+    rolePelayanan: 'PIC'
   }
 ];
 
@@ -487,6 +564,12 @@ export class DataStore {
         if (dataAset.data.peminjaman) {
           this.setItem(STORAGE_KEYS.PEMINJAMAN, dataAset.data.peminjaman);
         }
+        if (dataAset.data.perbaikan) {
+          this.setItem(STORAGE_KEYS.PERBAIKAN, dataAset.data.perbaikan);
+        }
+        if (dataAset.data.purchaseReq) {
+          this.setItem(STORAGE_KEYS.PURCHASE_REQ, dataAset.data.purchaseReq);
+        }
       }
 
       // Sync Admin Users
@@ -510,6 +593,13 @@ export class DataStore {
       const dataPresensi = await resPresensi.json();
       if (dataPresensi.success && Array.isArray(dataPresensi.data)) {
         this.setItem(STORAGE_KEYS.PRESENSI, dataPresensi.data);
+      }
+
+      // Sync Pelayan
+      const resPelayan = await fetch('/api/pelayan');
+      const dataPelayan = await resPelayan.json();
+      if (dataPelayan.success && Array.isArray(dataPelayan.data)) {
+        this.setItem(STORAGE_KEYS.PELAYAN, dataPelayan.data);
       }
     } catch (e) {
       console.warn('MySQL Sync offline or error:', e);
@@ -700,8 +790,18 @@ export class DataStore {
 
   static savePerbaikan(r: LogPerbaikanAset): void {
     const list = this.getPerbaikanList();
-    list.unshift(r);
+    const idx = list.findIndex(item => item.id === r.id);
+    if (idx >= 0) {
+      list[idx] = r;
+    } else {
+      list.unshift(r);
+    }
     this.setItem(STORAGE_KEYS.PERBAIKAN, list);
+    fetch('/api/aset', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'SAVE_PERBAIKAN', item: r }),
+    }).catch(err => console.error('Failed to sync savePerbaikan to MySQL:', err));
   }
 
   static getPurchaseRequests(): PurchaseRequestAset[] {
@@ -710,8 +810,18 @@ export class DataStore {
 
   static savePurchaseRequest(pr: PurchaseRequestAset): void {
     const list = this.getPurchaseRequests();
-    list.unshift(pr);
+    const idx = list.findIndex(p => p.id === pr.id);
+    if (idx >= 0) {
+      list[idx] = pr;
+    } else {
+      list.unshift(pr);
+    }
     this.setItem(STORAGE_KEYS.PURCHASE_REQ, list);
+    fetch('/api/aset', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'SAVE_PR', item: pr }),
+    }).catch(err => console.error('Failed to sync savePurchaseRequest to MySQL:', err));
   }
 
   static getPresensiList(): PresensiRecord[] {
@@ -831,5 +941,52 @@ export class DataStore {
       
       return diffDays >= -1 && diffDays <= 7;
     });
+  }
+
+  static getPelayanList(): Pelayan[] {
+    const list = this.getItem<Pelayan[]>(STORAGE_KEYS.PELAYAN, INITIAL_PELAYAN);
+    return list.filter(p => !p.isDeleted);
+  }
+
+  static getPelayanWithDeleted(): Pelayan[] {
+    return this.getItem<Pelayan[]>(STORAGE_KEYS.PELAYAN, INITIAL_PELAYAN);
+  }
+
+  static savePelayan(pelayan: Pelayan): void {
+    const list = this.getPelayanWithDeleted();
+    const idx = list.findIndex(p => p.id === pelayan.id);
+    if (idx >= 0) {
+      list[idx] = pelayan;
+    } else {
+      list.unshift(pelayan);
+    }
+    this.setItem(STORAGE_KEYS.PELAYAN, list);
+    fetch('/api/pelayan', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(pelayan),
+    }).catch(err => console.error('Failed to sync savePelayan to MySQL:', err));
+  }
+
+  static softDeletePelayan(id: string): void {
+    const list = this.getPelayanWithDeleted();
+    const idx = list.findIndex(p => p.id === id);
+    if (idx >= 0) {
+      list[idx].isDeleted = true;
+      this.setItem(STORAGE_KEYS.PELAYAN, list);
+      fetch('/api/pelayan', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(list[idx]),
+      }).catch(err => console.error('Failed to sync softDeletePelayan to MySQL:', err));
+    }
+  }
+
+  static generatePelayanNIJ(): string {
+    const year = new Date().getFullYear();
+    const list = this.getPelayanWithDeleted();
+    const count = list.length + 1;
+    const seq = String(count).padStart(4, '0');
+    return `PL-${year}-${seq}`;
   }
 }

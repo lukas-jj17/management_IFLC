@@ -24,10 +24,56 @@ export async function ensureMultiBranchSchema(queryFn: (sql: string, params?: an
       console.log('Seeded default branches: Pusat, Utara, Selatan');
     }
 
-    // 3. Define target tables to add cabang_id
+    // 3. Create pelayan table if not exists
+    await queryFn(`
+      CREATE TABLE IF NOT EXISTS pelayan (
+        id VARCHAR(64) PRIMARY KEY,
+        nij VARCHAR(64) UNIQUE NOT NULL,
+        nik VARCHAR(64) NOT NULL,
+        namaLengkap VARCHAR(255) NOT NULL,
+        namaPanggilan VARCHAR(100) NOT NULL,
+        gender VARCHAR(50) NOT NULL,
+        tempatLahir VARCHAR(100) NOT NULL,
+        tanggalLahir DATE NOT NULL,
+        alamat TEXT NOT NULL,
+        noWhatsApp VARCHAR(50) NOT NULL,
+        email VARCHAR(150) NOT NULL,
+        kontakDarurat VARCHAR(255) NOT NULL,
+        statusKeanggotaan VARCHAR(50) NOT NULL,
+        statusPernikahan VARCHAR(50) NOT NULL,
+        posisiKeluarga VARCHAR(50) NOT NULL,
+        isBaptisAir TINYINT(1) DEFAULT 0,
+        tanggalBaptis DATE NULL,
+        tempatBaptis VARCHAR(150) NULL,
+        namaPendetaBaptis VARCHAR(150) NULL,
+        fotoUrl TEXT NULL,
+        isDeleted TINYINT(1) DEFAULT 0,
+        createdAt DATETIME DEFAULT CURRENT_TIMESTAMP,
+        tim_pelayanan VARCHAR(100) NOT NULL,
+        role_pelayanan VARCHAR(100) NOT NULL
+      ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+    `);
+
+    // 4. Seed default servants if empty
+    const servants = await queryFn('SELECT COUNT(*) as count FROM pelayan');
+    const servantCount = servants[0]?.count || 0;
+    if (servantCount === 0) {
+      await queryFn(`
+        INSERT INTO pelayan (id, nij, nik, namaLengkap, namaPanggilan, gender, tempatLahir, tanggalLahir, alamat, noWhatsApp, email, kontakDarurat, statusKeanggotaan, statusPernikahan, posisiKeluarga, isBaptisAir, fotoUrl, tim_pelayanan, role_pelayanan) VALUES
+        ('pl-1', 'PL-2026-0001', '3171011508850001', 'Pdm. Thomas Candra Susento', 'Thomas', 'Pria', 'Jakarta', '1978-08-05', 'Jl. Boulevard Raya No. 45', '081298765432', 'thomas.candra@iflc.org', '081298765433 (Istri)', 'Aktif', 'Menikah', 'Kepala Keluarga', 1, 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=400', 'Musik', 'HEAD_PIC'),
+        ('pl-2', 'PL-2026-0002', '3171015508880002', 'Maria Hendra, S.E.', 'Maria', 'Wanita', 'Bandung', '1982-08-03', 'Jl. Boulevard Raya No. 45', '081298765433', 'maria.hendra@iflc.org', '081298765432 (Suami)', 'Aktif', 'Menikah', 'Istri', 1, 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&q=80&w=400', 'Musik', 'PIC'),
+        ('pl-3', 'PL-2026-0003', '3171021203010005', 'Daniel Jonathan Setiawan', 'Daniel', 'Pria', 'Surabaya', '2001-03-12', 'Apartemen Kelapa Gading', '081311223344', 'daniel.j@gmail.com', '081399887766 (Ayah)', 'Aktif', 'Lajang', 'Anak', 1, 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&q=80&w=400', 'Multimedia', 'PIC'),
+        ('pl-4', 'PL-2026-0004', '3171032511950008', 'Grace Nathaniel', 'Grace', 'Wanita', 'Medan', '1995-11-25', 'Jl. Sunter Garden', '081566778899', 'grace.nathaniel@outlook.com', '081511223344 (Ibu)', 'Aktif', 'Lajang', 'Anak', 1, 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&q=80&w=400', 'Musik', 'MEMBER'),
+        ('pl-5', 'PL-2026-0005', '3171040409600003', 'Budi Budiman', 'Budi', 'Pria', 'Semarang', '1985-08-06', 'Jl. Danau Indah', '081677889901', 'budi@yahoo.com', '081677889900 (Ayah)', 'Aktif', 'Menikah', 'Kepala Keluarga', 1, 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&q=80&w=400', 'Multimedia', 'MEMBER')
+      `);
+      console.log('Seeded default servants: Thomas (HEAD_PIC), Maria (PIC Musik), Daniel (PIC Multimedia), Grace (Member Musik), Budi (Member Multimedia)');
+    }
+
+    // 5. Define target tables to add cabang_id
     const tables = [
       'admin_users',
       'jemaat',
+      'pelayan',
       'keuangan_transaksi',
       'aset_inventaris',
       'peminjaman_aset',

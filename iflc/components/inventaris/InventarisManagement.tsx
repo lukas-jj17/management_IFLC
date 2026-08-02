@@ -208,6 +208,35 @@ export const InventarisManagement: React.FC = () => {
     loadData();
   };
 
+  const handleUpdatePRStatus = (pr: PurchaseRequestAset, newStatus: 'APPROVED' | 'PENDING' | 'REJECTED') => {
+    const updated: PurchaseRequestAset = {
+      ...pr,
+      statusApproval: newStatus,
+      disetujuiOleh: newStatus === 'APPROVED' ? 'Majelis Keuangan' : undefined,
+    };
+
+    DataStore.savePurchaseRequest(updated);
+
+    // If approved, automatically create a corresponding expenditure transaction in Keuangan!
+    if (newStatus === 'APPROVED') {
+      DataStore.saveKeuangan({
+        id: `trx-pr-${pr.id}-${Date.now()}`,
+        kodeTransaksi: DataStore.generateKodeTransaksi(),
+        tanggal: new Date().toISOString().substring(0, 10),
+        tipe: 'KELUAR',
+        parentKategori: 'Pengeluaran',
+        subKategori: 'Service/Aset',
+        nominal: pr.estimasiHarga * pr.jumlah,
+        metodePembayaran: 'Bank Transfer',
+        keterangan: `Pembelian Aset Baru (Disetujui): ${pr.namaBarang} (${pr.jumlah} Unit)`,
+        statusApproval: 'APPROVED',
+        createdAt: new Date().toISOString(),
+      });
+    }
+
+    loadData();
+  };
+
   return (
     <div className="space-y-6 pb-12">
       {/* Header & Export Actions */}
@@ -445,18 +474,63 @@ export const InventarisManagement: React.FC = () => {
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             {purchaseReqs.map((pr) => (
-              <div key={pr.id} className="p-5 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-sm space-y-2">
-                <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-purple-50 text-purple-700">
-                    {pr.kategori}
-                  </span>
-                  <span className="text-[10px] font-bold text-amber-600 bg-amber-50 px-2 py-0.5 rounded">
-                    {pr.statusApproval}
-                  </span>
+              <div key={pr.id} className="p-5 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-sm flex flex-col justify-between space-y-3">
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-purple-50 text-purple-750 dark:bg-purple-950 dark:text-purple-300">
+                      {pr.kategori}
+                    </span>
+                    <span className={`text-[10px] font-bold px-2 py-0.5 rounded ${
+                      pr.statusApproval === 'APPROVED' 
+                        ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300' 
+                        : pr.statusApproval === 'REJECTED' 
+                        ? 'bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-300' 
+                        : 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300'
+                    }`}>
+                      {pr.statusApproval}
+                    </span>
+                  </div>
+                  <h4 className="font-bold text-slate-900 dark:text-white text-sm">{pr.namaBarang}</h4>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                    Estimasi: <span className="font-bold text-slate-800 dark:text-slate-200">Rp {(pr.estimasiHarga * pr.jumlah).toLocaleString('id-ID')}</span>
+                  </p>
+                  <p className="text-[10px] text-slate-400">
+                    ({pr.jumlah} Unit x Rp {pr.estimasiHarga.toLocaleString('id-ID')})
+                  </p>
+                  <p className="text-[11px] text-slate-500 dark:text-slate-450 italic">" {pr.alasanPengajuan} "</p>
+                  <p className="text-[9px] text-slate-400">Diajukan: {pr.tanggalPengajuan} oleh {pr.pemohon}</p>
                 </div>
-                <h4 className="font-bold text-slate-900 dark:text-white text-sm">{pr.namaBarang}</h4>
-                <p className="text-xs text-slate-500">Estimasi: Rp {pr.estimasiHarga.toLocaleString('id-ID')} ({pr.jumlah} Unit)</p>
-                <p className="text-[11px] text-slate-400 italic">" {pr.alasanPengajuan} "</p>
+
+                {/* Approval buttons */}
+                <div className="pt-3 border-t border-slate-100 dark:border-slate-700 flex items-center justify-between gap-1">
+                  <span className="text-[9px] text-slate-400 font-semibold">Aksi Keuangan:</span>
+                  <div className="flex gap-1">
+                    {pr.statusApproval !== 'PENDING' && (
+                      <button
+                        onClick={() => handleUpdatePRStatus(pr, 'PENDING')}
+                        className="px-2 py-0.5 text-[9px] font-bold rounded bg-amber-50 dark:bg-amber-950/20 text-amber-700 dark:text-amber-400 border border-amber-200/50 dark:border-amber-800/30"
+                      >
+                        Pending
+                      </button>
+                    )}
+                    {pr.statusApproval !== 'APPROVED' && (
+                      <button
+                        onClick={() => handleUpdatePRStatus(pr, 'APPROVED')}
+                        className="px-2 py-0.5 text-[9px] font-bold rounded bg-emerald-600 text-white shadow-sm"
+                      >
+                        Setujui
+                      </button>
+                    )}
+                    {pr.statusApproval !== 'REJECTED' && (
+                      <button
+                        onClick={() => handleUpdatePRStatus(pr, 'REJECTED')}
+                        className="px-2 py-0.5 text-[9px] font-bold rounded bg-rose-50 dark:bg-rose-950/20 text-rose-700 dark:text-rose-450 border border-rose-200/50 dark:border-rose-800/30"
+                      >
+                        Tolak
+                      </button>
+                    )}
+                  </div>
+                </div>
               </div>
             ))}
           </div>

@@ -14,7 +14,8 @@ import {
   Clock, 
   DollarSign, 
   ShieldAlert,
-  X
+  X,
+  Edit3
 } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
 import { DataStore } from '@/lib/data-store';
@@ -40,7 +41,32 @@ export const KeuanganManagement: React.FC = () => {
     metodePembayaran: 'Tunai',
     keterangan: '',
     sessioIbadahName: 'Ibadah Raya Sesi 1',
+    statusApproval: 'APPROVED',
   });
+
+  const [editingId, setEditingId] = useState<string | null>(null);
+
+  const handleOpenAdd = () => {
+    setEditingId(null);
+    setFormData({
+      tanggal: new Date().toISOString().substring(0, 10),
+      tipe: 'MASUK',
+      parentKategori: 'Pemasukan',
+      subKategori: 'Persembahan Rutin/Mingguan',
+      nominal: 500000,
+      metodePembayaran: 'Tunai',
+      keterangan: '',
+      sessioIbadahName: 'Ibadah Raya Sesi 1',
+      statusApproval: 'APPROVED',
+    });
+    setIsInputModalOpen(true);
+  };
+
+  const handleOpenEdit = (item: KeuanganTransaksi) => {
+    setEditingId(item.id);
+    setFormData(item);
+    setIsInputModalOpen(true);
+  };
 
   const loadData = () => {
     setList(DataStore.getKeuanganList());
@@ -82,10 +108,11 @@ export const KeuanganManagement: React.FC = () => {
   const handleSave = (e: React.FormEvent) => {
     e.preventDefault();
     const isHighAmountExpense = formData.tipe === 'KELUAR' && (formData.nominal || 0) > 5000000;
+    const defaultStatus = isHighAmountExpense ? 'PENDING' : 'APPROVED';
 
     const trx: KeuanganTransaksi = {
-      id: `trx-${Date.now()}`,
-      kodeTransaksi: DataStore.generateKodeTransaksi(),
+      id: editingId || `trx-${Date.now()}`,
+      kodeTransaksi: formData.kodeTransaksi || DataStore.generateKodeTransaksi(),
       tanggal: formData.tanggal || new Date().toISOString().substring(0, 10),
       tipe: formData.tipe as 'MASUK' | 'KELUAR',
       parentKategori: formData.parentKategori as ParentKategori,
@@ -93,9 +120,9 @@ export const KeuanganManagement: React.FC = () => {
       nominal: Number(formData.nominal) || 0,
       metodePembayaran: formData.metodePembayaran as MetodePembayaran,
       keterangan: formData.keterangan || 'Catatan transaksi kas',
-      statusApproval: isHighAmountExpense ? 'PENDING' : 'APPROVED',
+      statusApproval: formData.statusApproval || defaultStatus,
       sessioIbadahName: formData.sessioIbadahName,
-      createdAt: new Date().toISOString(),
+      createdAt: formData.createdAt || new Date().toISOString(),
     };
 
     DataStore.saveKeuangan(trx);
@@ -191,7 +218,7 @@ export const KeuanganManagement: React.FC = () => {
             <span>Export PDF</span>
           </button>
           <button
-            onClick={() => setIsInputModalOpen(true)}
+            onClick={handleOpenAdd}
             className="flex items-center space-x-2 px-4 py-2 text-xs font-bold rounded-xl bg-blue-600 text-white shadow hover:bg-blue-500 transition-all"
           >
             <PlusCircle className="w-4 h-4" />
@@ -290,15 +317,22 @@ export const KeuanganManagement: React.FC = () => {
                       {item.statusApproval}
                     </span>
                   </td>
-                  <td className="p-3.5 text-right pr-4">
+                  <td className="p-3.5 text-right pr-4 space-x-1.5 whitespace-nowrap">
                     {item.statusApproval === 'PENDING' && (
                       <button
                         onClick={() => handleApprove(item.id)}
-                        className="px-3 py-1 text-[11px] font-bold rounded-lg bg-emerald-600 text-white hover:bg-emerald-500 transition-all shadow"
+                        className="px-2.5 py-1 text-[10px] font-bold rounded-lg bg-emerald-600 text-white hover:bg-emerald-500 transition-all shadow inline-block align-middle"
                       >
                         Approve Majelis
                       </button>
                     )}
+                    <button
+                      onClick={() => handleOpenEdit(item)}
+                      className="p-1.5 rounded-lg text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-950 transition-colors inline-block align-middle"
+                      title="Edit Data"
+                    >
+                      <Edit3 className="w-3.5 h-3.5" />
+                    </button>
                   </td>
                 </tr>
               ))}
@@ -312,7 +346,9 @@ export const KeuanganManagement: React.FC = () => {
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm">
           <div className="w-full max-w-lg bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-700 p-6 space-y-4">
             <div className="flex items-center justify-between border-b pb-3 border-slate-100 dark:border-slate-800">
-              <h3 className="text-base font-bold text-slate-900 dark:text-white">Pencatatan Transaksi Kas</h3>
+              <h3 className="text-base font-bold text-slate-900 dark:text-white">
+                {editingId ? 'Edit Transaksi Kas' : 'Pencatatan Transaksi Kas'}
+              </h3>
               <button onClick={() => setIsInputModalOpen(false)}><X className="w-5 h-5 text-slate-400" /></button>
             </div>
 
@@ -410,6 +446,19 @@ export const KeuanganManagement: React.FC = () => {
                   className="w-full p-2 rounded-xl bg-slate-50 dark:bg-slate-800 border"
                   placeholder="Contoh: Persembahan Sesi 1 / Tagihan Listrik"
                 />
+              </div>
+
+              <div>
+                <label className="block font-semibold mb-1">Status Approval</label>
+                <select
+                  value={formData.statusApproval || 'APPROVED'}
+                  onChange={(e) => setFormData({ ...formData, statusApproval: e.target.value as any })}
+                  className="w-full p-2 rounded-xl bg-slate-50 dark:bg-slate-800 border"
+                >
+                  <option value="APPROVED">Disetujui Langsung (APPROVED)</option>
+                  <option value="PENDING">Menunggu Persetujuan (PENDING)</option>
+                  <option value="REJECTED">Ditolak (REJECTED)</option>
+                </select>
               </div>
 
               <button

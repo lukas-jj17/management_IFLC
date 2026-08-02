@@ -262,3 +262,38 @@ export interface Cabang {
   alamat?: string;
   isPusat: boolean;
 }
+
+export type TimPelayanan = 'Musik' | 'Multimedia' | 'Diakonia' | 'Usher' | 'Hospitality' | 'Perlengkapan' | 'Lighting';
+
+export type RolePelayanan = 'HEAD_PIC' | 'PIC' | 'MEMBER';
+
+export interface Pelayan {
+  id: string;
+  nij: string;
+  nik: string;
+  namaLengkap: string;
+  namaPanggilan: string;
+  gender: Gender;
+  tempatLahir: string;
+  tanggalLahir: string;
+  alamat: string;
+  noWhatsApp: string;
+  email: string;
+  kontakDarurat: string;
+  statusKeanggotaan: StatusKeanggotaan;
+  statusPernikahan: StatusPernikahan;
+  posisiKeluarga: PosisiKeluarga | 'Anggota';
+  isBaptisAir: boolean;
+  tanggalBaptis?: string;
+  tempatBaptis?: string;
+  namaPendetaBaptis?: string;
+  fotoUrl?: string;
+  isDeleted: boolean;
+  createdAt: string;
+  cabangId?: string;
+  
+  // Pelayanan fields
+  timPelayanan: TimPelayanan;
+  rolePelayanan: RolePelayanan;
+}
+

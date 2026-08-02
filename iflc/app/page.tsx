@@ -12,6 +12,7 @@ import { JadwalManagement } from '@/components/jadwal/JadwalManagement';
 import { WartaManagement } from '@/components/warta/WartaManagement';
 import { LaporanCenter } from '@/components/laporan/LaporanCenter';
 import { AdminManagement } from '@/components/admin/AdminManagement';
+import { PelayanManagement } from '@/components/pelayan/PelayanManagement';
 import { DataStore } from '@/lib/data-store';
 import { AdminAccount } from '@/lib/types';
 import { Smartphone, ShieldCheck, Flame, Lock, Mail, Key } from 'lucide-react';
@@ -251,6 +252,7 @@ export default function WebAdminPage() {
         <main className="flex-1 overflow-y-auto w-full p-6 md:p-8 max-w-7xl mx-auto">
           {activeModule === 'dashboard' && <ExecutiveDashboard />}
           {activeModule === 'jemaat' && <JemaatManagement />}
+          {activeModule === 'pelayan' && <PelayanManagement />}
           {activeModule === 'keuangan' && <KeuanganManagement />}
           {activeModule === 'inventaris' && <InventarisManagement />}
           {activeModule === 'presensi' && <PresensiManagement />}

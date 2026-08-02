@@ -9,10 +9,7 @@ import {
   FileText, 
   Trash2, 
   Edit3, 
-  CheckCircle2, 
-  X, 
-  ChevronRight,
-  ChevronLeft
+  X
 } from 'lucide-react';
 import { DataStore } from '@/lib/data-store';
 import { ExcelExporter } from '@/lib/excel-exporter';
@@ -22,14 +19,12 @@ import { Jemaat, Gender, StatusKeanggotaan, StatusPernikahan, PosisiKeluarga, Se
 export const JemaatManagement: React.FC = () => {
   const [jemaatList, setJemaatList] = useState<Jemaat[]>([]);
   const [search, setSearch] = useState('');
-  const [selectedSektor, setSelectedSektor] = useState<string>('ALL');
   const [selectedBaptis, setSelectedBaptis] = useState<string>('ALL');
   const [selectedGender, setSelectedGender] = useState<string>('ALL');
   const [selectedStatus, setSelectedStatus] = useState<string>('ALL');
 
   // Modal State
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [currentStep, setCurrentStep] = useState(1);
   const [editingId, setEditingId] = useState<string | null>(null);
 
   // Form Fields
@@ -74,17 +69,15 @@ export const JemaatManagement: React.FC = () => {
       j.nij.toLowerCase().includes(search.toLowerCase()) ||
       j.noWhatsApp.includes(search);
 
-    const matchSektor = selectedSektor === 'ALL' || j.sektor === selectedSektor;
     const matchBaptis = selectedBaptis === 'ALL' || (selectedBaptis === 'BAPTIS' ? j.isBaptisAir : !j.isBaptisAir);
     const matchGender = selectedGender === 'ALL' || j.gender === selectedGender;
     const matchStatus = selectedStatus === 'ALL' || j.statusKeanggotaan === selectedStatus;
 
-    return matchSearch && matchSektor && matchBaptis && matchGender && matchStatus;
+    return matchSearch && matchBaptis && matchGender && matchStatus;
   });
 
   const handleOpenAdd = () => {
     setEditingId(null);
-    setCurrentStep(1);
     const activeCabangId = DataStore.getSelectedCabangId();
     setFormData({
       namaLengkap: '',
@@ -116,7 +109,6 @@ export const JemaatManagement: React.FC = () => {
   const handleOpenEdit = (item: Jemaat) => {
     setEditingId(item.id);
     setFormData(item);
-    setCurrentStep(1);
     setIsModalOpen(true);
   };
 
@@ -147,12 +139,12 @@ export const JemaatManagement: React.FC = () => {
       statusPernikahan: (formData.statusPernikahan as StatusPernikahan) || 'Lajang',
       posisiKeluarga: (formData.posisiKeluarga as PosisiKeluarga) || 'Kepala Keluarga',
       isBaptisAir: formData.isBaptisAir || false,
-      tanggalBaptis: formData.tanggalBaptis,
-      tempatBaptis: formData.tempatBaptis,
-      namaPendetaBaptis: formData.namaPendetaBaptis,
-      isSidi: formData.isSidi || false,
-      tanggalSidi: formData.tanggalSidi,
-      fotoUrl: formData.fotoUrl,
+      tanggalBaptis: formData.tanggalBaptis || '',
+      tempatBaptis: formData.tempatBaptis || '',
+      namaPendetaBaptis: formData.namaPendetaBaptis || '',
+      isSidi: false,
+      tanggalSidi: '',
+      fotoUrl: formData.fotoUrl || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=400',
       isDeleted: false,
       createdAt: formData.createdAt || new Date().toISOString(),
       cabangId: formData.cabangId || 'cabang_0',
@@ -204,7 +196,7 @@ export const JemaatManagement: React.FC = () => {
 
       {/* Filter Row */}
       <div className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           <div className="relative col-span-1 sm:col-span-2">
             <Search className="absolute left-3 top-2.5 w-4 h-4 text-blue-500" />
             <input
@@ -215,19 +207,6 @@ export const JemaatManagement: React.FC = () => {
               className="w-full pl-9 pr-3 py-2 text-xs rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
             />
           </div>
-
-          <select
-            value={selectedSektor}
-            onChange={(e) => setSelectedSektor(e.target.value)}
-            className="px-3 py-2 text-xs rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200"
-          >
-            <option value="ALL">Semua Sektor / Rayon</option>
-            <option value="Sektor 1 - Center">Sektor 1 - Center</option>
-            <option value="Sektor 2 - Utara">Sektor 2 - Utara</option>
-            <option value="Sektor 3 - Selatan">Sektor 3 - Selatan</option>
-            <option value="Sektor 4 - Barat">Sektor 4 - Barat</option>
-            <option value="Sektor 5 - Timur">Sektor 5 - Timur</option>
-          </select>
 
           <select
             value={selectedBaptis}
@@ -256,15 +235,17 @@ export const JemaatManagement: React.FC = () => {
       {/* Clean Table */}
       <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
+          <table className="w-full text-left text-xs min-w-[1100px]">
             <thead className="bg-slate-50 dark:bg-slate-800 text-slate-500 font-bold uppercase tracking-wider border-b border-slate-200 dark:border-slate-800">
-              <tr>
-                <th className="p-3.5 pl-4">NIJ &amp; Profil</th>
+              <tr className="whitespace-nowrap">
+                <th className="p-3.5 pl-4 w-12">Foto</th>
+                <th className="p-3.5">NIJ</th>
+                <th className="p-3.5">NIK</th>
                 <th className="p-3.5">Nama Lengkap</th>
+                <th className="p-3.5">No. WhatsApp</th>
                 <th className="p-3.5">Cabang</th>
-                <th className="p-3.5">Sektor Rayon</th>
                 <th className="p-3.5">Usia &amp; Gender</th>
-                <th className="p-3.5">Status Sakramen</th>
+                <th className="p-3.5">Baptis Air</th>
                 <th className="p-3.5">Status Member</th>
                 <th className="p-3.5 text-right pr-4">Aksi</th>
               </tr>
@@ -275,23 +256,25 @@ export const JemaatManagement: React.FC = () => {
                 const ageCat = DataStore.getAgeCategory(item.tanggalLahir);
 
                 return (
-                  <tr key={item.id} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/50 transition-colors">
-                    <td className="p-3.5 pl-4 flex items-center space-x-3">
+                  <tr key={item.id} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/50 transition-colors whitespace-nowrap">
+                    <td className="p-3.5 pl-4">
                       <img
                         src={item.fotoUrl || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=400'}
                         alt={item.namaLengkap}
                         className="w-9 h-9 rounded-full object-cover border border-slate-200 dark:border-slate-700 shadow-sm"
                       />
-                      <div>
-                        <span className="font-mono font-bold text-blue-600 dark:text-blue-400 text-[11px]">
-                          {item.nij}
-                        </span>
-                        <p className="text-[10px] text-slate-400">NIK: {item.nik}</p>
-                      </div>
                     </td>
-                    <td className="p-3.5">
-                      <p className="font-bold text-slate-900 dark:text-white">{item.namaLengkap}</p>
-                      <p className="text-[11px] text-slate-500">WA: {item.noWhatsApp}</p>
+                    <td className="p-3.5 font-mono font-bold text-blue-600 dark:text-blue-400">
+                      {item.nij}
+                    </td>
+                    <td className="p-3.5 text-slate-500 dark:text-slate-400">
+                      {item.nik}
+                    </td>
+                    <td className="p-3.5 font-bold text-slate-900 dark:text-white">
+                      {item.namaLengkap}
+                    </td>
+                    <td className="p-3.5 text-slate-700 dark:text-slate-300">
+                      {item.noWhatsApp}
                     </td>
                     <td className="p-3.5">
                       <span className="inline-block px-2.5 py-1 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-bold">
@@ -302,23 +285,16 @@ export const JemaatManagement: React.FC = () => {
                         })()}
                       </span>
                     </td>
-                    <td className="p-3.5 text-slate-700 dark:text-slate-300 font-medium">
-                      {item.sektor}
-                    </td>
                     <td className="p-3.5">
                       <span className="font-semibold text-slate-900 dark:text-white">{age} Thn</span>
                       <span className="ml-1.5 px-2 py-0.5 text-[10px] font-bold rounded-md bg-blue-50 text-blue-700 dark:bg-blue-950 dark:text-blue-300">
                         {ageCat} ({item.gender})
                       </span>
                     </td>
-                    <td className="p-3.5 space-y-1">
-                      <div className="flex items-center space-x-1 text-[11px]">
-                        <span className={`w-2 h-2 rounded-full ${item.isBaptisAir ? 'bg-emerald-500' : 'bg-slate-300'}`}></span>
-                        <span>Baptis: {item.isBaptisAir ? 'Sudah' : 'Belum'}</span>
-                      </div>
-                      <div className="flex items-center space-x-1 text-[11px]">
-                        <span className={`w-2 h-2 rounded-full ${item.isSidi ? 'bg-blue-500' : 'bg-slate-300'}`}></span>
-                        <span>Sidi: {item.isSidi ? 'Sudah' : 'Belum'}</span>
+                    <td className="p-3.5">
+                      <div className="flex items-center space-x-1.5">
+                        <span className={`w-2.5 h-2.5 rounded-full ${item.isBaptisAir ? 'bg-emerald-500' : 'bg-slate-300'}`}></span>
+                        <span className="font-medium">{item.isBaptisAir ? 'Sudah' : 'Belum'}</span>
                       </div>
                     </td>
                     <td className="p-3.5">
@@ -356,32 +332,24 @@ export const JemaatManagement: React.FC = () => {
         </div>
       </div>
 
-      {/* Multi-step Form Modal */}
+      {/* Single Layout Form Modal */}
       {isModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm">
-          <div className="w-full max-w-xl bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden">
+          <div className="w-full max-w-2xl bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden">
             <div className="flex items-center justify-between p-5 border-b border-slate-100 dark:border-slate-800">
               <h3 className="text-sm font-bold text-slate-900 dark:text-white">
-                {editingId ? 'Edit Jemaat' : 'Input Jemaat Baru (Multi-step Form)'}
+                {editingId ? 'Edit Jemaat' : 'Input Jemaat Baru'}
               </h3>
               <button onClick={() => setIsModalOpen(false)}><X className="w-5 h-5 text-slate-400" /></button>
             </div>
 
-            <div className="flex border-b border-slate-100 dark:border-slate-800 text-xs font-bold">
-              <div className={`flex-1 py-2.5 text-center ${currentStep === 1 ? 'bg-blue-50 text-blue-700 border-b-2 border-blue-600 dark:bg-blue-950 dark:text-blue-300' : 'text-slate-400'}`}>
-                1. Data Pribadi
-              </div>
-              <div className={`flex-1 py-2.5 text-center ${currentStep === 2 ? 'bg-blue-50 text-blue-700 border-b-2 border-blue-600 dark:bg-blue-950 dark:text-blue-300' : 'text-slate-400'}`}>
-                2. Sakramen
-              </div>
-              <div className={`flex-1 py-2.5 text-center ${currentStep === 3 ? 'bg-blue-50 text-blue-700 border-b-2 border-blue-600 dark:bg-blue-950 dark:text-blue-300' : 'text-slate-400'}`}>
-                3. Kontak &amp; Sektor
-              </div>
-            </div>
-
-            <form onSubmit={handleSave} className="p-6 space-y-4 text-xs max-h-[65vh] overflow-y-auto">
-              {currentStep === 1 && (
-                <div className="space-y-3">
+            <form onSubmit={handleSave} className="p-6 space-y-5 text-xs max-h-[75vh] overflow-y-auto">
+              {/* Section 1: Informasi Pribadi */}
+              <div className="space-y-3">
+                <h4 className="font-bold text-blue-600 dark:text-blue-400 border-b border-slate-100 dark:border-slate-800 pb-1 uppercase tracking-wider text-[10px]">
+                  1. Informasi Pribadi
+                </h4>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
                     <label className="block font-semibold mb-1">Nama Lengkap *</label>
                     <input
@@ -389,148 +357,231 @@ export const JemaatManagement: React.FC = () => {
                       required
                       value={formData.namaLengkap}
                       onChange={(e) => setFormData({ ...formData, namaLengkap: e.target.value })}
-                      className="w-full p-2.5 rounded-xl border bg-slate-50 dark:bg-slate-800"
+                      className="w-full p-2.5 rounded-xl border bg-slate-50 dark:bg-slate-800 text-slate-850 dark:text-slate-100"
                     />
                   </div>
-                  <div className="grid grid-cols-2 gap-3">
-                    <div>
-                      <label className="block font-semibold mb-1">Jenis Kelamin</label>
-                      <select
-                        value={formData.gender}
-                        onChange={(e) => setFormData({ ...formData, gender: e.target.value as Gender })}
-                        className="w-full p-2.5 rounded-xl border bg-slate-50 dark:bg-slate-800"
-                      >
-                        <option value="Pria">Pria</option>
-                        <option value="Wanita">Wanita</option>
-                      </select>
-                    </div>
-                    <div>
-                      <label className="block font-semibold mb-1">Tanggal Lahir</label>
-                      <input
-                        type="date"
-                        value={formData.tanggalLahir}
-                        onChange={(e) => setFormData({ ...formData, tanggalLahir: e.target.value })}
-                        className="w-full p-2.5 rounded-xl border bg-slate-50 dark:bg-slate-800"
-                      />
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {currentStep === 2 && (
-                <div className="space-y-3">
-                  <div className="p-4 rounded-2xl bg-blue-50/50 dark:bg-blue-950/40 border border-blue-100 dark:border-blue-900/50 space-y-2">
-                    <label className="flex items-center space-x-2 font-bold text-blue-900 dark:text-blue-200">
-                      <input
-                        type="checkbox"
-                        checked={formData.isBaptisAir}
-                        onChange={(e) => setFormData({ ...formData, isBaptisAir: e.target.checked })}
-                        className="w-4 h-4 rounded text-blue-600"
-                      />
-                      <span>Sudah Baptis Air</span>
-                    </label>
-                  </div>
-                  <div className="p-4 rounded-2xl bg-emerald-50/50 dark:bg-emerald-950/40 border border-emerald-100 dark:border-emerald-900/50 space-y-2">
-                    <label className="flex items-center space-x-2 font-bold text-emerald-900 dark:text-emerald-200">
-                      <input
-                        type="checkbox"
-                        checked={formData.isSidi}
-                        onChange={(e) => setFormData({ ...formData, isSidi: e.target.checked })}
-                        className="w-4 h-4 rounded text-emerald-600"
-                      />
-                      <span>Sudah Sidi</span>
-                    </label>
-                  </div>
-                </div>
-              )}
-
-              {currentStep === 3 && (
-                <div className="space-y-3">
                   <div>
-                    <label className="block font-semibold mb-1">Sektor / Rayon</label>
+                    <label className="block font-semibold mb-1">Nama Panggilan</label>
+                    <input
+                      type="text"
+                      value={formData.namaPanggilan || ''}
+                      onChange={(e) => setFormData({ ...formData, namaPanggilan: e.target.value })}
+                      className="w-full p-2.5 rounded-xl border bg-slate-50 dark:bg-slate-800 text-slate-850 dark:text-slate-100"
+                    />
+                  </div>
+                  <div>
+                    <label className="block font-semibold mb-1">NIK (16 Digit)</label>
+                    <input
+                      type="text"
+                      maxLength={16}
+                      value={formData.nik || ''}
+                      onChange={(e) => setFormData({ ...formData, nik: e.target.value })}
+                      className="w-full p-2.5 rounded-xl border bg-slate-50 dark:bg-slate-800 text-slate-850 dark:text-slate-100"
+                    />
+                  </div>
+                  <div>
+                    <label className="block font-semibold mb-1">Jenis Kelamin</label>
                     <select
-                      value={formData.sektor}
-                      onChange={(e) => setFormData({ ...formData, sektor: e.target.value as SektorRayon })}
-                      className="w-full p-2.5 rounded-xl border bg-slate-50 dark:bg-slate-800"
+                      value={formData.gender}
+                      onChange={(e) => setFormData({ ...formData, gender: e.target.value as Gender })}
+                      className="w-full p-2.5 rounded-xl border bg-slate-50 dark:bg-slate-800 text-slate-850 dark:text-slate-100"
                     >
-                      <option value="Sektor 1 - Center">Sektor 1 - Center</option>
-                      <option value="Sektor 2 - Utara">Sektor 2 - Utara</option>
-                      <option value="Sektor 3 - Selatan">Sektor 3 - Selatan</option>
-                      <option value="Sektor 4 - Barat">Sektor 4 - Barat</option>
-                      <option value="Sektor 5 - Timur">Sektor 5 - Timur</option>
+                      <option value="Pria">Pria</option>
+                      <option value="Wanita">Wanita</option>
                     </select>
                   </div>
                   <div>
-                    <label className="block font-semibold mb-1">No. WhatsApp</label>
+                    <label className="block font-semibold mb-1">Tempat Lahir</label>
                     <input
                       type="text"
-                      value={formData.noWhatsApp}
-                      onChange={(e) => setFormData({ ...formData, noWhatsApp: e.target.value })}
-                      className="w-full p-2.5 rounded-xl border bg-slate-50 dark:bg-slate-800"
+                      value={formData.tempatLahir || ''}
+                      onChange={(e) => setFormData({ ...formData, tempatLahir: e.target.value })}
+                      className="w-full p-2.5 rounded-xl border bg-slate-50 dark:bg-slate-800 text-slate-850 dark:text-slate-100"
                     />
                   </div>
                   <div>
-                    <label className="block font-semibold mb-1">Mutasi / Penempatan Cabang Jemaat *</label>
-                    {(() => {
-                      const stored = typeof window !== 'undefined' ? localStorage.getItem('iflc_web_admin_session') : null;
-                      const admin = stored ? JSON.parse(stored) : null;
-                      const roleLower = (admin?.role || '').toLowerCase();
-                      const isGlobal = roleLower.includes('super') || roleLower.includes('pastor') || roleLower.includes('utama') || roleLower === 'admin';
-
-                      if (isGlobal) {
-                        return (
-                          <select
-                            value={formData.cabangId || 'cabang_0'}
-                            onChange={(e) => setFormData({ ...formData, cabangId: e.target.value })}
-                            className="w-full p-2.5 rounded-xl border bg-slate-50 dark:bg-slate-800 font-bold"
-                          >
-                            {DataStore.getCabangList().map(c => (
-                              <option key={c.id} value={c.id}>{c.namaCabang}</option>
-                            ))}
-                          </select>
-                        );
-                      } else {
-                        const cList = DataStore.getCabangList();
-                        const found = cList.find(c => c.id === (formData.cabangId || 'cabang_0'));
-                        const cabangName = found ? found.namaCabang : 'IFLC Pusat';
-                        return (
-                          <div className="w-full p-2.5 rounded-xl border bg-slate-100 dark:bg-slate-900 font-medium text-slate-500 dark:text-slate-400">
-                            📍 {cabangName} (Terkunci oleh Wilayah Pelayanan)
-                          </div>
-                        );
-                      }
-                    })()}
+                    <label className="block font-semibold mb-1">Tanggal Lahir</label>
+                    <input
+                      type="date"
+                      value={formData.tanggalLahir}
+                      onChange={(e) => setFormData({ ...formData, tanggalLahir: e.target.value })}
+                      className="w-full p-2.5 rounded-xl border bg-slate-50 dark:bg-slate-800 text-slate-850 dark:text-slate-100"
+                    />
+                  </div>
+                  <div>
+                    <label className="block font-semibold mb-1">Status Pernikahan</label>
+                    <select
+                      value={formData.statusPernikahan || 'Lajang'}
+                      onChange={(e) => setFormData({ ...formData, statusPernikahan: e.target.value as StatusPernikahan })}
+                      className="w-full p-2.5 rounded-xl border bg-slate-50 dark:bg-slate-800 text-slate-850 dark:text-slate-100"
+                    >
+                      <option value="Lajang">Lajang</option>
+                      <option value="Menikah">Menikah</option>
+                      <option value="Duda/Janda">Duda/Janda</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block font-semibold mb-1">Posisi Keluarga</label>
+                    <select
+                      value={formData.posisiKeluarga || 'Anggota'}
+                      onChange={(e) => setFormData({ ...formData, posisiKeluarga: e.target.value as PosisiKeluarga })}
+                      className="w-full p-2.5 rounded-xl border bg-slate-50 dark:bg-slate-800 text-slate-850 dark:text-slate-100"
+                    >
+                      <option value="Kepala Keluarga">Kepala Keluarga</option>
+                      <option value="Istri">Istri</option>
+                      <option value="Anak">Anak</option>
+                      <option value="Anggota">Anggota</option>
+                    </select>
+                  </div>
+                  <div className="col-span-1 sm:col-span-2">
+                    <label className="block font-semibold mb-1">Foto Profil URL</label>
+                    <input
+                      type="text"
+                      value={formData.fotoUrl || ''}
+                      onChange={(e) => setFormData({ ...formData, fotoUrl: e.target.value })}
+                      placeholder="https://images.unsplash.com/..."
+                      className="w-full p-2.5 rounded-xl border bg-slate-50 dark:bg-slate-800 text-slate-850 dark:text-slate-100"
+                    />
                   </div>
                 </div>
-              )}
+              </div>
 
-              <div className="flex items-center justify-between pt-4 border-t">
-                {currentStep > 1 ? (
-                  <button
-                    type="button"
-                    onClick={() => setCurrentStep(currentStep - 1)}
-                    className="px-4 py-2 text-xs font-bold rounded-xl bg-slate-100 dark:bg-slate-800"
-                  >
-                    Sebelumnya
-                  </button>
-                ) : <div />}
+              {/* Section 2: Kontak & Penempatan */}
+              <div className="space-y-3 pt-2">
+                <h4 className="font-bold text-blue-600 dark:text-blue-400 border-b border-slate-100 dark:border-slate-800 pb-1 uppercase tracking-wider text-[10px]">
+                  2. Kontak &amp; Penempatan Cabang
+                </h4>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block font-semibold mb-1">No. WhatsApp *</label>
+                    <input
+                      type="text"
+                      required
+                      value={formData.noWhatsApp}
+                      onChange={(e) => setFormData({ ...formData, noWhatsApp: e.target.value })}
+                      className="w-full p-2.5 rounded-xl border bg-slate-50 dark:bg-slate-800 text-slate-850 dark:text-slate-100"
+                    />
+                  </div>
+                  <div>
+                    <label className="block font-semibold mb-1">Email</label>
+                    <input
+                      type="email"
+                      value={formData.email || ''}
+                      onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                      className="w-full p-2.5 rounded-xl border bg-slate-50 dark:bg-slate-800 text-slate-850 dark:text-slate-100"
+                    />
+                  </div>
+                  <div className="col-span-1 sm:col-span-2">
+                    <label className="block font-semibold mb-1">Alamat Lengkap</label>
+                    <textarea
+                      value={formData.alamat || ''}
+                      onChange={(e) => setFormData({ ...formData, alamat: e.target.value })}
+                      rows={2}
+                      className="w-full p-2.5 rounded-xl border bg-slate-50 dark:bg-slate-800 text-slate-850 dark:text-slate-100"
+                    />
+                  </div>
+                  <div>
+                    <label className="block font-semibold mb-1">Kontak Darurat (Nama &amp; WA)</label>
+                    <input
+                      type="text"
+                      value={formData.kontakDarurat || ''}
+                      onChange={(e) => setFormData({ ...formData, kontakDarurat: e.target.value })}
+                      className="w-full p-2.5 rounded-xl border bg-slate-50 dark:bg-slate-800 text-slate-850 dark:text-slate-100"
+                    />
+                  </div>
+                  <div>
+                    <label className="block font-semibold mb-1">Status Keanggotaan</label>
+                    <select
+                      value={formData.statusKeanggotaan || 'Aktif'}
+                      onChange={(e) => setFormData({ ...formData, statusKeanggotaan: e.target.value as StatusKeanggotaan })}
+                      className="w-full p-2.5 rounded-xl border bg-slate-50 dark:bg-slate-800 text-slate-850 dark:text-slate-100"
+                    >
+                      <option value="Aktif">Aktif</option>
+                      <option value="Pasif">Pasif</option>
+                      <option value="Pindah">Pindah</option>
+                      <option value="Meninggal">Meninggal</option>
+                    </select>
+                  </div>
+                  <div className="col-span-1 sm:col-span-2">
+                    <label className="block font-semibold mb-1">Penempatan Cabang Jemaat *</label>
+                    <select
+                      value={formData.cabangId || 'cabang_0'}
+                      onChange={(e) => setFormData({ ...formData, cabangId: e.target.value })}
+                      className="w-full p-2.5 rounded-xl border bg-slate-50 dark:bg-slate-800 text-slate-850 dark:text-slate-100 font-bold"
+                    >
+                      {DataStore.getCabangList().map(c => (
+                        <option key={c.id} value={c.id}>{c.namaCabang}</option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+              </div>
 
-                {currentStep < 3 ? (
-                  <button
-                    type="button"
-                    onClick={() => setCurrentStep(currentStep + 1)}
-                    className="px-4 py-2 text-xs font-bold rounded-xl bg-blue-600 text-white"
-                  >
-                    Lanjut Step {currentStep + 1}
-                  </button>
-                ) : (
-                  <button
-                    type="submit"
-                    className="px-5 py-2 text-xs font-bold rounded-xl bg-blue-600 text-white shadow-md"
-                  >
-                    Simpan Data Jemaat
-                  </button>
-                )}
+              {/* Section 3: Sakramen Baptis */}
+              <div className="space-y-3 pt-2">
+                <h4 className="font-bold text-blue-600 dark:text-blue-400 border-b border-slate-100 dark:border-slate-800 pb-1 uppercase tracking-wider text-[10px]">
+                  3. Sakramen Baptis
+                </h4>
+                <div className="p-4 rounded-2xl bg-blue-50/50 dark:bg-blue-950/40 border border-blue-100 dark:border-blue-900/50 space-y-3">
+                  <label className="flex items-center space-x-2 font-bold text-blue-900 dark:text-blue-200">
+                    <input
+                      type="checkbox"
+                      checked={formData.isBaptisAir}
+                      onChange={(e) => setFormData({ ...formData, isBaptisAir: e.target.checked })}
+                      className="w-4 h-4 rounded text-blue-600"
+                    />
+                    <span>Sudah Baptis Air</span>
+                  </label>
+
+                  {formData.isBaptisAir && (
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-3 border-t border-blue-100/50 dark:border-blue-900/30">
+                      <div>
+                        <label className="block font-semibold mb-1 text-slate-700 dark:text-slate-300">Tanggal Baptis</label>
+                        <input
+                          type="date"
+                          value={formData.tanggalBaptis || ''}
+                          onChange={(e) => setFormData({ ...formData, tanggalBaptis: e.target.value })}
+                          className="w-full p-2 rounded-lg border bg-white dark:bg-slate-800 text-slate-850 dark:text-slate-100"
+                        />
+                      </div>
+                      <div>
+                        <label className="block font-semibold mb-1 text-slate-700 dark:text-slate-300">Tempat Baptis</label>
+                        <input
+                          type="text"
+                          value={formData.tempatBaptis || ''}
+                          onChange={(e) => setFormData({ ...formData, tempatBaptis: e.target.value })}
+                          className="w-full p-2 rounded-lg border bg-white dark:bg-slate-800 text-slate-850 dark:text-slate-100"
+                        />
+                      </div>
+                      <div>
+                        <label className="block font-semibold mb-1 text-slate-700 dark:text-slate-300">Pendeta Baptis</label>
+                        <input
+                          type="text"
+                          value={formData.namaPendetaBaptis || ''}
+                          onChange={(e) => setFormData({ ...formData, namaPendetaBaptis: e.target.value })}
+                          className="w-full p-2 rounded-lg border bg-white dark:bg-slate-800 text-slate-850 dark:text-slate-100"
+                        />
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {/* Form Buttons */}
+              <div className="flex items-center justify-end space-x-2 pt-4 border-t border-slate-100 dark:border-slate-800">
+                <button
+                  type="button"
+                  onClick={() => setIsModalOpen(false)}
+                  className="px-4 py-2 text-xs font-bold rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors"
+                >
+                  Batal
+                </button>
+                <button
+                  type="submit"
+                  className="px-5 py-2 text-xs font-bold rounded-xl bg-blue-600 hover:bg-blue-500 text-white shadow-md transition-all active:scale-95"
+                >
+                  Simpan Data Jemaat
+                </button>
               </div>
             </form>
           </div>
@@ -539,3 +590,4 @@ export const JemaatManagement: React.FC = () => {
     </div>
   );
 };
+
