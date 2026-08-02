@@ -56,7 +56,7 @@ export default function AdminPage() {
         />
 
         {/* Admin Operations Module Workspace */}
-        <main className="flex-1 overflow-y-auto w-full p-6 md:p-8 max-w-7xl mx-auto">
+        <main className="flex-1 overflow-y-auto w-full p-6 md:p-8">
           {activeModule === 'dashboard' && <ExecutiveDashboard />}
           {activeModule === 'jemaat' && <JemaatManagement />}
           {activeModule === 'keuangan' && <KeuanganManagement />}
