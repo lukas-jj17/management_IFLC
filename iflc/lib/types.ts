@@ -297,3 +297,6 @@ export interface Pelayan {
   rolePelayanan: RolePelayanan;
 }
 
+export type { AdminModule } from './permissions';
+
+

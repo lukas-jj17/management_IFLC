@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { Header } from '@/components/layout/Header';
-import { Sidebar, AdminModule } from '@/components/layout/Sidebar';
+import { Sidebar } from '@/components/layout/Sidebar';
 import { ExecutiveDashboard } from '@/components/dashboard/ExecutiveDashboard';
 import { JemaatManagement } from '@/components/jemaat/JemaatManagement';
 import { KeuanganManagement } from '@/components/keuangan/KeuanganManagement';
@@ -14,7 +14,8 @@ import { LaporanCenter } from '@/components/laporan/LaporanCenter';
 import { AdminManagement } from '@/components/admin/AdminManagement';
 import { PelayanManagement } from '@/components/pelayan/PelayanManagement';
 import { DataStore } from '@/lib/data-store';
-import { AdminAccount } from '@/lib/types';
+import { AdminAccount, AdminModule } from '@/lib/types';
+import { getModulesForRole } from '@/lib/permissions';
 import { Smartphone, ShieldCheck, Flame, Lock, Mail, Key } from 'lucide-react';
 
 export default function WebAdminPage() {
@@ -44,6 +45,16 @@ export default function WebAdminPage() {
     setIsLoaded(true);
   }, []);
 
+  // Redirect to first allowed module if the current one is not permitted
+  useEffect(() => {
+    if (adminUser) {
+      const allowed = getModulesForRole(adminUser.role);
+      if (allowed.length > 0 && !allowed.includes(activeModule)) {
+        setActiveModule(allowed[0]);
+      }
+    }
+  }, [adminUser, activeModule]);
+
   useEffect(() => {
     const root = document.documentElement;
     if (isDarkMode) {
@@ -72,20 +83,7 @@ export default function WebAdminPage() {
       }
       loginAsAdmin(found);
     } else {
-      // Create and save custom admin account if logging in with new credentials
-      const customName = emailInput.split('@')[0].replace(/[._-]/g, ' ').toUpperCase();
-      const initials = customName.substring(0, 2).toUpperCase();
-      const custom: AdminAccount = {
-        id: `adm-${Date.now()}`,
-        name: customName,
-        role: 'Administrator Sistem',
-        email: emailInput.trim().toLowerCase(),
-        password: passwordInput,
-        initials: initials,
-        createdAt: new Date().toISOString(),
-      };
-      DataStore.saveAdmin(custom);
-      loginAsAdmin(custom);
+      setLoginError('Akun Administrator tidak ditemukan atau belum terdaftar.');
     }
   };
 
@@ -246,20 +244,41 @@ export default function WebAdminPage() {
           setActiveModule={setActiveModule}
           isCollapsed={isSidebarCollapsed}
           setIsCollapsed={setIsSidebarCollapsed}
+          adminUser={adminUser}
         />
 
         {/* Admin Operations Module Workspace */}
         <main className="flex-1 overflow-y-auto w-full p-6 md:p-8 max-w-7xl mx-auto">
-          {activeModule === 'dashboard' && <ExecutiveDashboard />}
-          {activeModule === 'jemaat' && <JemaatManagement />}
-          {activeModule === 'pelayan' && <PelayanManagement />}
-          {activeModule === 'keuangan' && <KeuanganManagement />}
-          {activeModule === 'inventaris' && <InventarisManagement />}
-          {activeModule === 'presensi' && <PresensiManagement />}
-          {activeModule === 'jadwal' && <JadwalManagement />}
-          {activeModule === 'warta' && <WartaManagement />}
-          {activeModule === 'laporan' && <LaporanCenter />}
-          {activeModule === 'admin_users' && <AdminManagement />}
+          {(() => {
+            const allowed = getModulesForRole(adminUser.role);
+            if (!allowed.includes(activeModule)) {
+              return (
+                <div className="flex flex-col items-center justify-center h-[50vh] text-center space-y-4">
+                  <div className="w-16 h-16 rounded-full bg-rose-500/10 text-rose-500 flex items-center justify-center">
+                    <Lock className="w-8 h-8" />
+                  </div>
+                  <h3 className="text-lg font-bold">Akses Dibatasi</h3>
+                  <p className="text-sm text-slate-500 max-w-xs">
+                    Anda tidak memiliki izin untuk mengakses modul ini.
+                  </p>
+                </div>
+              );
+            }
+            return (
+              <>
+                {activeModule === 'dashboard' && <ExecutiveDashboard />}
+                {activeModule === 'jemaat' && <JemaatManagement />}
+                {activeModule === 'pelayan' && <PelayanManagement />}
+                {activeModule === 'keuangan' && <KeuanganManagement />}
+                {activeModule === 'inventaris' && <InventarisManagement />}
+                {activeModule === 'presensi' && <PresensiManagement />}
+                {activeModule === 'jadwal' && <JadwalManagement />}
+                {activeModule === 'warta' && <WartaManagement />}
+                {activeModule === 'laporan' && <LaporanCenter />}
+                {activeModule === 'admin_users' && <AdminManagement />}
+              </>
+            );
+          })()}
         </main>
       </div>
     </div>

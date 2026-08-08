@@ -72,6 +72,16 @@ const INITIAL_ADMINS: AdminAccount[] = [
     initials: 'DJ',
     noWhatsApp: '081311223344',
     createdAt: '2026-01-01T00:00:00.000Z'
+  },
+  {
+    id: 'adm-4',
+    name: 'Siska Amelia',
+    role: 'Sekretaris',
+    email: 'sekretaris@iflc.org',
+    password: 'admin',
+    initials: 'SA',
+    noWhatsApp: '081399881122',
+    createdAt: '2026-01-01T00:00:00.000Z'
   }
 ];
 

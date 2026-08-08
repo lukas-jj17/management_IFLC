@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { DataStore } from '@/lib/data-store';
 import { AdminAccount } from '@/lib/types';
+import { PREDEFINED_ROLES } from '@/lib/permissions';
 import { 
   ShieldCheck, 
   UserPlus, 
@@ -30,7 +31,7 @@ export const AdminManagement: React.FC = () => {
 
   // Form states
   const [nameInput, setNameInput] = useState('');
-  const [roleInput, setRoleInput] = useState('Administrator');
+  const [roleInput, setRoleInput] = useState('Super Admin');
   const [emailInput, setEmailInput] = useState('');
   const [passwordInput, setPasswordInput] = useState('');
   const [phoneInput, setPhoneInput] = useState('');
@@ -53,7 +54,7 @@ export const AdminManagement: React.FC = () => {
   const handleOpenAddModal = () => {
     setEditingAdmin(null);
     setNameInput('');
-    setRoleInput('Administrator Sistem');
+    setRoleInput('Super Admin');
     setEmailInput('');
     setPasswordInput('admin');
     setPhoneInput('');
@@ -342,14 +343,17 @@ export const AdminManagement: React.FC = () => {
                 <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
                   Jabatan / Role *
                 </label>
-                <input
-                  type="text"
-                  required
-                  placeholder="Contoh: Bendahara / Admin Multimedia"
+                <select
                   value={roleInput}
                   onChange={(e) => setRoleInput(e.target.value)}
-                  className="w-full px-3 py-2.5 text-xs rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500/30"
-                />
+                  className="w-full px-3 py-2.5 text-xs rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500/30 font-bold cursor-pointer"
+                >
+                  {PREDEFINED_ROLES.map((role) => (
+                    <option key={role} value={role}>
+                      {role}
+                    </option>
+                  ))}
+                </select>
               </div>
 
               <div>

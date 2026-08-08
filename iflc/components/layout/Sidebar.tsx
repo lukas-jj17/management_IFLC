@@ -16,23 +16,15 @@ import {
   UserCheck
 } from 'lucide-react';
 
-export type AdminModule = 
-  | 'dashboard'
-  | 'jemaat'
-  | 'pelayan'
-  | 'keuangan'
-  | 'inventaris'
-  | 'presensi'
-  | 'jadwal'
-  | 'warta'
-  | 'laporan'
-  | 'admin_users';
+import { AdminModule, AdminAccount } from '@/lib/types';
+import { getModulesForRole } from '@/lib/permissions';
 
 interface SidebarProps {
   activeModule: AdminModule;
   setActiveModule: (module: AdminModule) => void;
   isCollapsed: boolean;
   setIsCollapsed: (val: boolean) => void;
+  adminUser?: AdminAccount | null;
 }
 
 export const Sidebar: React.FC<SidebarProps> = ({
@@ -40,6 +32,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   setActiveModule,
   isCollapsed,
   setIsCollapsed,
+  adminUser,
 }) => {
   const menuItems: { id: AdminModule; label: string; icon: React.ElementType }[] = [
     { id: 'dashboard', label: 'Executive Dashboard', icon: LayoutDashboard },
@@ -53,6 +46,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
     { id: 'laporan', label: 'Pusat Laporan & Export', icon: FileSpreadsheet },
     { id: 'admin_users', label: 'Manajemen Admin', icon: ShieldCheck },
   ];
+
+  // Filter menu items by admin role permissions
+  const allowedModules = adminUser ? getModulesForRole(adminUser.role) : [
+    'dashboard', 'jemaat', 'pelayan', 'keuangan', 'inventaris', 'presensi', 'jadwal', 'warta', 'laporan', 'admin_users'
+  ];
+  const visibleMenuItems = menuItems.filter((item) => allowedModules.includes(item.id));
+
 
   return (
     <aside
@@ -74,7 +74,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           Modul Web Admin System
         </p>
 
-        {menuItems.map((item) => {
+        {visibleMenuItems.map((item) => {
           const Icon = item.icon;
           const isActive = activeModule === item.id;
 

@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { AdminModule } from '@/components/layout/Sidebar';
+import { AdminModule, AdminAccount } from '@/lib/types';
 import { 
   Bell, 
   Sun, 
@@ -16,7 +16,6 @@ import {
   ShieldCheck
 } from 'lucide-react';
 import { DataStore } from '@/lib/data-store';
-import { AdminAccount } from '@/lib/types';
 
 interface HeaderProps {
   isDarkMode: boolean;
