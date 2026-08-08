@@ -102,6 +102,7 @@ export default function AdminPage() {
         />
 
         {/* Admin Operations Module Workspace */}
+<<<<<<< HEAD
         <main className="flex-1 overflow-y-auto w-full p-6 md:p-8 max-w-7xl mx-auto">
           {(() => {
             const allowed = getModulesForRole(adminUser.role);
@@ -133,6 +134,18 @@ export default function AdminPage() {
               </>
             );
           })()}
+=======
+        <main className="flex-1 overflow-y-auto w-full p-6 md:p-8">
+          {activeModule === 'dashboard' && <ExecutiveDashboard />}
+          {activeModule === 'jemaat' && <JemaatManagement />}
+          {activeModule === 'keuangan' && <KeuanganManagement />}
+          {activeModule === 'inventaris' && <InventarisManagement />}
+          {activeModule === 'presensi' && <PresensiManagement />}
+          {activeModule === 'jadwal' && <JadwalManagement />}
+          {activeModule === 'warta' && <WartaManagement />}
+          {activeModule === 'laporan' && <LaporanCenter />}
+          {activeModule === 'admin_users' && <AdminManagement />}
+>>>>>>> 5dd7e25682120cd891176bca5a508d6855fec705
         </main>
       </div>
     </div>
